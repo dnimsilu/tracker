@@ -1,0 +1,519 @@
+/* ============================================================
+   GLOBAL RESET & BASE STYLES
+   box-sizing: border-box makes padding included in width/height
+   ============================================================ */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, sans-serif;
+  background: #f5f5f0;
+  color: #1a1a1a;
+  min-height: 100vh;
+}
+
+/* ============================================================
+   PAGE LAYOUT
+   max-width keeps content readable on wide screens
+   ============================================================ */
+.page {
+  max-width: 760px;
+  margin: 0 auto;        /* center the page */
+  padding: 1.5rem 1rem;
+}
+
+h1 {
+  font-size: 20px;
+  font-weight: 500;
+  margin-bottom: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ============================================================
+   TAB NAVIGATION
+   ============================================================ */
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;       /* wraps on small screens */
+}
+
+.tab-btn {
+  padding: 6px 14px;
+  border: 0.5px solid #ccc;
+  border-radius: 8px;
+  background: transparent;
+  color: #888;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.tab-btn.active {
+  background: #fff;
+  color: #1a1a1a;
+  border-color: #999;
+}
+
+.tab-btn:hover:not(.active) {
+  background: #f5f5f0;
+}
+
+/* ============================================================
+   MONTH NAVIGATOR (prev / month name / next)
+   ============================================================ */
+.month-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+  background: #fff;
+  border: 0.5px solid #e0ddd5;
+  border-radius: 12px;
+  padding: 0.75rem 1.25rem;
+}
+
+.month-label {
+  font-size: 17px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.month-sub {
+  font-size: 12px;
+  color: #888;
+  margin-top: 2px;
+  text-align: center;
+}
+
+.nav-arrow {
+  background: none;
+  border: 0.5px solid #ccc;
+  border-radius: 8px;
+  padding: 5px 12px;
+  cursor: pointer;
+  color: #1a1a1a;
+  font-size: 13px;
+}
+
+.nav-arrow:hover { background: #f5f5f0; }
+.nav-arrow:disabled { opacity: 0.35; cursor: default; }
+
+/* ============================================================
+   MONTH QUICK-SELECT PILLS
+   ============================================================ */
+.month-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 1.25rem;
+}
+
+.pill {
+  padding: 5px 13px;
+  border: 0.5px solid #ccc;
+  border-radius: 99px;   /* fully rounded */
+  font-size: 12px;
+  cursor: pointer;
+  background: transparent;
+  color: #888;
+}
+
+.pill.active {
+  background: #fff;
+  border-color: #999;
+  color: #1a1a1a;
+  font-weight: 500;
+}
+
+.pill:hover:not(.active) { background: #f5f5f0; }
+
+/* ============================================================
+   SUMMARY METRIC CARDS (income / expenses / balance / savings)
+   CSS Grid auto-fits 4 columns, collapses to 2 on small screens
+   ============================================================ */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 1.25rem;
+}
+
+.metric {
+  background: #fff;
+  border-radius: 8px;
+  padding: 0.875rem 1rem;
+  border: 0.5px solid #e0ddd5;
+}
+
+.metric-label {
+  font-size: 12px;
+  color: #888;
+  margin-bottom: 4px;
+}
+
+.metric-value {
+  font-size: 17px;
+  font-weight: 500;
+}
+
+/* ============================================================
+   CARDS — the white rounded containers used throughout
+   ============================================================ */
+.card {
+  background: #fff;
+  border: 0.5px solid #e0ddd5;
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.card-title {
+  font-size: 15px;
+  font-weight: 500;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ============================================================
+   TWO-COLUMN LAYOUT (used for donut chart + comparison)
+   ============================================================ */
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+/* ============================================================
+   CHART WRAPPERS
+   Chart.js needs a parent with explicit height and position:relative
+   ============================================================ */
+.chart-wrap {
+  position: relative;
+  width: 100%;
+  height: 220px;
+}
+
+/* ============================================================
+   LEGEND (colored squares + labels below charts)
+   ============================================================ */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: #888;
+}
+
+.legend span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* ============================================================
+   MONTH COMPARISON BARS (vs previous month section)
+   ============================================================ */
+.compare-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.compare-label {
+  font-size: 12px;
+  color: #888;
+  width: 90px;
+}
+
+.compare-bar-wrap {
+  flex: 1;
+  height: 8px;
+  background: #f0f0ec;
+  border-radius: 4px;
+}
+
+.compare-bar {
+  height: 8px;
+  border-radius: 4px;
+  transition: width 0.4s;  /* smooth animation when value changes */
+}
+
+.compare-val {
+  font-size: 12px;
+  font-weight: 500;
+  min-width: 70px;
+  text-align: right;
+}
+
+/* ============================================================
+   TRANSACTION LIST ITEMS
+   ============================================================ */
+.tx-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.tx-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  background: #f5f5f0;
+  border-radius: 8px;
+}
+
+/* Circular icon on the left of each transaction */
+.tx-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.tx-icon.income  { background: #E1F5EE; color: #0F6E56; }
+.tx-icon.expense { background: #FAECE7; color: #993C1D; }
+
+.tx-details {
+  flex: 1;
+  min-width: 0;  /* allows text-overflow: ellipsis to work */
+}
+
+.tx-desc {
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;  /* shows "..." if text is too long */
+}
+
+.tx-meta {
+  font-size: 11px;
+  color: #888;
+  margin-top: 2px;
+}
+
+.tx-amount {
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.tx-amount.income  { color: #0F6E56; }
+.tx-amount.expense { color: #993C1D; }
+
+.tx-del {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #bbb;
+  font-size: 15px;
+  padding: 3px;
+  border-radius: 4px;
+}
+
+.tx-del:hover { color: #993C1D; background: #FAECE7; }
+
+/* Small colored label badges (e.g. "Food", "Salary") */
+.badge {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  display: inline-block;
+}
+
+.badge.income  { background: #E1F5EE; color: #085041; }
+.badge.expense { background: #FAECE7; color: #712B13; }
+
+/* Shown when there are no transactions */
+.empty {
+  text-align: center;
+  color: #bbb;
+  font-size: 13px;
+  padding: 1.5rem 0;
+}
+
+/* ============================================================
+   ADD TRANSACTION FORM
+   ============================================================ */
+.type-toggle {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.type-btn {
+  flex: 1;
+  padding: 8px;
+  border: 0.5px solid #ccc;
+  border-radius: 8px;
+  background: transparent;
+  color: #888;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* Active state colors differ for income vs expense */
+.type-btn.income.active  { background: #E1F5EE; border-color: #1D9E75; color: #085041; }
+.type-btn.expense.active { background: #FAECE7; border-color: #D85A30; color: #712B13; }
+
+/* Two fields side by side */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.form-group label {
+  font-size: 12px;
+  color: #888;
+}
+
+.form-group input,
+.form-group select {
+  font-size: 13px;
+  padding: 7px 9px;
+  border: 0.5px solid #ccc;
+  border-radius: 8px;
+  background: #fff;
+  color: #1a1a1a;
+  width: 100%;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: #999;
+}
+
+.add-btn {
+  width: 100%;
+  padding: 9px;
+  background: #fff;
+  border: 0.5px solid #ccc;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  color: #1a1a1a;
+}
+
+.add-btn:hover  { background: #f5f5f0; }
+.add-btn:active { transform: scale(0.98); }
+
+/* ============================================================
+   BUDGET SECTION
+   ============================================================ */
+.budget-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.budget-info { flex: 1; min-width: 120px; }
+
+.budget-name    { font-size: 13px; font-weight: 500; }
+.budget-amounts { font-size: 11px; color: #888; margin-top: 2px; }
+
+.budget-bar-wrap {
+  width: 100%;
+  height: 8px;
+  background: #f0f0ec;
+  border-radius: 4px;
+  margin-top: 6px;
+}
+
+.budget-bar {
+  height: 8px;
+  border-radius: 4px;
+  transition: width 0.4s;
+}
+
+.budget-pct {
+  font-size: 12px;
+  font-weight: 500;
+  min-width: 36px;
+  text-align: right;
+}
+
+.budget-input {
+  width: 110px;
+  font-size: 13px;
+  padding: 5px 8px;
+  border: 0.5px solid #ccc;
+  border-radius: 8px;
+  background: #fff;
+  color: #1a1a1a;
+}
+
+.budget-input:focus { outline: none; border-color: #999; }
+
+/* Budget alert banners at top of monthly view */
+.budget-alert {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.budget-alert.warn { background: #FAEEDA; color: #633806; } /* 80%+ warning */
+.budget-alert.over { background: #FCEBEB; color: #501313; } /* 100%+ over budget */
+
+.save-btn {
+  padding: 8px 20px;
+  border: 0.5px solid #ccc;
+  border-radius: 8px;
+  background: #fff;
+  color: #1a1a1a;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  margin-top: 4px;
+}
+
+.save-btn:hover { background: #f5f5f0; }
+
+/* ============================================================
+   RESPONSIVE BREAKPOINT
+   On screens smaller than 520px, collapse multi-column layouts
+   ============================================================ */
+@media (max-width: 520px) {
+  .summary-grid { grid-template-columns: repeat(2, 1fr); }
+  .two-col      { grid-template-columns: 1fr; }
+  .form-row     { grid-template-columns: 1fr; }
+  .budget-row   { flex-direction: column; align-items: flex-start; }
+}

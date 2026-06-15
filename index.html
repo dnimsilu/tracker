@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monthly Savings Tracker</title>
+
+  <!-- PWA: links the manifest so browsers know this is installable -->
+  <link rel="manifest" href="manifest.json" />
+
+  <!-- PWA: theme color for the browser status bar on mobile -->
+  <meta name="theme-color" content="#1D9E75" />
+
+  <!-- iOS specific: makes it work as a home screen app on iPhone/iPad -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Tracker" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="page">
+
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:8px">
+    <h1 style="margin-bottom:0"><i class="ti ti-calendar-stats"></i> Monthly Savings Tracker</h1>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <span id="saved-badge" style="font-size:12px;color:#0F6E56;background:#E1F5EE;padding:3px 10px;border-radius:99px;opacity:0;transition:opacity .4s">
+        <i class="ti ti-check"></i> Saved
+      </span>
+      <!-- Install button — shown automatically when app is installable -->
+      <button id="install-btn" style="display:none;font-size:12px;padding:5px 11px;border:0.5px solid #1D9E75;border-radius:8px;background:#E1F5EE;cursor:pointer;color:#085041;font-weight:500">
+        <i class="ti ti-download"></i> Install app
+      </button>
+      <button onclick="exportJSON()" style="font-size:12px;padding:5px 11px;border:0.5px solid #ccc;border-radius:8px;background:#fff;cursor:pointer;color:#555">
+        <i class="ti ti-download"></i> Export backup
+      </button>
+      <button onclick="importJSON()" style="font-size:12px;padding:5px 11px;border:0.5px solid #ccc;border-radius:8px;background:#fff;cursor:pointer;color:#555">
+        <i class="ti ti-upload"></i> Import backup
+      </button>
+      <button onclick="clearStorage()" style="font-size:12px;padding:5px 11px;border:0.5px solid #ccc;border-radius:8px;background:#fff;cursor:pointer;color:#993C1D">
+        <i class="ti ti-trash"></i> Clear data
+      </button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="setTab('monthly', this)"><i class="ti ti-calendar"></i> Monthly view</button>
+    <button class="tab-btn" onclick="setTab('add', this)"><i class="ti ti-plus"></i> Add transaction</button>
+    <button class="tab-btn" onclick="setTab('budgets', this)"><i class="ti ti-target"></i> Budgets</button>
+  </div>
+
+  <div id="app"></div>
+
+  <div style="margin-top:1.5rem;padding-top:1rem;border-top:0.5px solid #e0ddd5;font-size:12px;color:#aaa;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+    <i class="ti ti-database"></i>
+    Storage: <span id="storage-usage">calculating...</span>
+    &nbsp;·&nbsp;
+    <span id="online-status"><i class="ti ti-wifi"></i> Online</span>
+  </div>
+
+</div>
+
+<script src="app.js"></script>
+
+<script>
+  /* ── Register Service Worker ───────────────────────────────
+     This is what makes the app installable and work offline.
+     Must be registered from a page served over HTTPS or localhost. */
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(reg => console.log('Service Worker registered:', reg.scope))
+        .catch(err => console.log('Service Worker failed:', err));
+    });
+  }
+
+  /* ── Install prompt ────────────────────────────────────────
+     Browsers fire this event when the app meets PWA criteria.
+     We capture it and show our own "Install app" button.     */
+  let deferredInstallPrompt = null;
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault(); // stop the automatic browser prompt
+    deferredInstallPrompt = e;
+    document.getElementById('install-btn').style.display = 'inline-flex';
+  });
+
+  document.getElementById('install-btn').addEventListener('click', async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt(); // show the install dialog
+    const { outcome } = await deferredInstallPrompt.userChoice;
+    console.log('Install outcome:', outcome);
+    deferredInstallPrompt = null;
+    document.getElementById('install-btn').style.display = 'none';
+  });
+
+  /* Hide install button once the app is installed */
+  window.addEventListener('appinstalled', () => {
+    document.getElementById('install-btn').style.display = 'none';
+  });
+
+  /* ── Online/Offline indicator ──────────────────────────────*/
+  function updateOnlineStatus() {
+    const el = document.getElementById('online-status');
+    if (el) {
+      el.innerHTML = navigator.onLine
+        ? '<i class="ti ti-wifi"></i> Online'
+        : '<i class="ti ti-wifi-off"></i> Offline (data still saves locally)';
+      el.style.color = navigator.onLine ? '#aaa' : '#BA7517';
+    }
+  }
+  window.addEventListener('online',  updateOnlineStatus);
+  window.addEventListener('offline', updateOnlineStatus);
+  updateOnlineStatus();
+</script>
+
+</body>
+</html>
